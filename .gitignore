@@ -1,0 +1,21 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment variables
+.env
+
+# GTFS datasets and generated results
+data/raw/
+data/processed/
+
+# IDE settings
+.vscode/
+
+# Temporary files
+*.log

@@ -1,5 +1,6 @@
 import numpy as np
 from sklearn.neighbors import BallTree
+from sklearn.metrics.pairwise import haversine_distances
 
 class SpatialIndex:
 
@@ -47,5 +48,16 @@ class SpatialIndex:
             distance_m = distance * self.EARTH_RADIUS
             results.append((self.stop_ids[i], distance_m))
         return results
+    
+    def calculate_distance(self, lat1, lon1, lat2, lon2):
 
+        point1 = np.radians([[lat1, lon1]])
+        point2 = np.radians([[lat2, lon2]])
+
+        angular_distance = haversine_distances(
+            point1,
+            point2
+        )[0][0]
+
+        return angular_distance * self.EARTH_RADIUS
 

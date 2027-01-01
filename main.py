@@ -6,7 +6,7 @@ from src.graph_builder import GraphBuilder
 from src.network_analysis import NetworkAnalysis
 from src.data_filter import DataFilter
 from src.walking_network import WalkingNetwork
-
+from src.transfer_manager import TransferManager
 def main():
 
     print("-" * 50)
@@ -19,6 +19,7 @@ def main():
     )
 
     loader = GTFSLoader(data_path)
+    transfers = loader.load_transfers()
 
     stops = loader.load_stops()
     routes = loader.load_routes()
@@ -98,28 +99,44 @@ def main():
 
     print("\nBuilding multimodal transport network...")
 
+    transfer_manager = TransferManager(transfers)
+
     walking_network = WalkingNetwork(
         graph,
         radius_m=400,
-        walking_speed=4.8
+        walking_speed=4.8,
+        transfer_manager=transfer_manager
     )
 
+    # Generate nearby walking connections
     multimodal_graph = walking_network.add_walking_edges()
+
+    edges_before = multimodal_graph.number_of_edges()
+
+    # Add remaining official GTFS connections
+    multimodal_graph = walking_network.add_official_transfers()
+
+    edges_after = multimodal_graph.number_of_edges()
 
     print("\n===== MULTIMODAL NETWORK SUMMARY =====")
 
-    print(f"Total stops: {multimodal_graph.number_of_nodes()}")
+    transit_edges = graph.number_of_edges()
 
-    print(f"Transit edges: {graph.number_of_edges()}")
+    walking_edges = edges_before - transit_edges
 
-    walking_edges = (
-        multimodal_graph.number_of_edges()
-        - graph.number_of_edges()
+    additional_transfers = edges_after - edges_before
+
+    official_transfers = sum(1 for _, _, data in multimodal_graph.edges(data=True)
+        if data.get("official_transfer", False)
     )
 
-    print(f"Walking edges: {walking_edges}")
-
-    print(f"Total edges: {multimodal_graph.number_of_edges()}")
+    print(f"Total stops: {multimodal_graph.number_of_nodes()}")
+    print(f"Transit edges: {transit_edges}")
+    print(f"Nearby walking edges: {walking_edges}")
+    print(f"Additional official transfers: {additional_transfers}")
+    print(f"Total official transfer edges: {official_transfers}")
+    print(f"Total GTFS transfer rules: {len(transfer_manager.transfer_rules)}")
+    print(f"Total multimodal edges: {edges_after}")
 
 
 

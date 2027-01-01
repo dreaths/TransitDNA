@@ -7,6 +7,8 @@ from src.network_analysis import NetworkAnalysis
 from src.data_filter import DataFilter
 from src.walking_network import WalkingNetwork
 from src.transfer_manager import TransferManager
+from src.routing import Routing
+
 def main():
 
     print("-" * 50)
@@ -138,6 +140,56 @@ def main():
     print(f"Total GTFS transfer rules: {len(transfer_manager.transfer_rules)}")
     print(f"Total multimodal edges: {edges_after}")
 
+    routing = Routing(multimodal_graph)
+
+    print("\n===== STOP SEARCH =====")
+
+    for stop_id, attributes in multimodal_graph.nodes(data=True):
+
+        name = attributes["name"]
+
+        if "curtin university" in name.lower():
+            print(stop_id, name)
+
+        elif "perth stn" in name.lower():
+            print(stop_id, name)
+
+    origin = "11248"
+    destination = "99004"
+
+    result = routing.find_shortest_path(origin, destination)
+
+    if result is None:
+
+        print("No available route.")
+
+    else:
+
+        print("\n===== JOURNEY SUMMARY =====")
+
+        print(f"Total time: {result['total_time']:.2f} min")
+        print(f"Walking distance: {result['total_walking_distance']:.2f} m")
+        print(f"Walking time: {result['total_walking_time']:.2f} min")
+        print(f"Transit time: {result['total_transit_time']:.2f} min")
+        print(f"Transfer allowance: {result['total_transfer_allowance']:.2f} min")
+
+        print("\n===== JOURNEY DETAILS =====")
+
+        for segment in result["journey"]:
+
+            from_name = multimodal_graph.nodes[
+                segment["from_stop"]
+            ]["name"]
+
+            to_name = multimodal_graph.nodes[
+                segment["to_stop"]
+            ]["name"]
+
+            print(
+                f"{from_name} -> {to_name} | "
+                f"{segment['mode'].upper()} | "
+                f"{segment['routing_cost']:.2f} min"
+            )
 
 
 if __name__ == "__main__":

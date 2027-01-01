@@ -5,6 +5,7 @@ from src.data_loader import GTFSLoader
 from src.graph_builder import GraphBuilder
 from src.network_analysis import NetworkAnalysis
 from src.data_filter import DataFilter
+from src.walking_network import WalkingNetwork
 
 def main():
 
@@ -94,6 +95,31 @@ def main():
     )
 
     print("\nNetwork analysis saved successfully.")
+
+    print("\nBuilding multimodal transport network...")
+
+    walking_network = WalkingNetwork(
+        graph,
+        radius_m=400,
+        walking_speed=4.8
+    )
+
+    multimodal_graph = walking_network.add_walking_edges()
+
+    print("\n===== MULTIMODAL NETWORK SUMMARY =====")
+
+    print(f"Total stops: {multimodal_graph.number_of_nodes()}")
+
+    print(f"Transit edges: {graph.number_of_edges()}")
+
+    walking_edges = (
+        multimodal_graph.number_of_edges()
+        - graph.number_of_edges()
+    )
+
+    print(f"Walking edges: {walking_edges}")
+
+    print(f"Total edges: {multimodal_graph.number_of_edges()}")
 
 
 
